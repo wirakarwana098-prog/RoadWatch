@@ -50,8 +50,7 @@ public class Petugas extends Pengguna {
             laporan.setStatus(statusBaru);
             System.out.println("Status diubah menjadi " + statusBaru + ".");
         } else {
-            System.out.println("Perubahan status tidak sah: dari " + sekarang
-                    + " ke " + statusBaru + ".");
+            System.out.println("Perubahan status tidak sah: dari " + sekarang + " ke " + statusBaru + ".");
         }
     }
 

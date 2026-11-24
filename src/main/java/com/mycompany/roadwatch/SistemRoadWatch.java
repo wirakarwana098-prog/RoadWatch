@@ -6,7 +6,7 @@ public class SistemRoadWatch {
 
     private ArrayList<Laporan> daftarLaporan;
     private ArrayList<Pengguna> daftarPengguna;
-    private int penghitungKode;
+    private int penghitungKode; 
 
     public SistemRoadWatch() {
         daftarLaporan = new ArrayList<>();
@@ -14,7 +14,7 @@ public class SistemRoadWatch {
         penghitungKode = 0;
 
         daftarPengguna.add(new Admin("A001", "Administrator", "admin", "admin123"));
-        daftarPengguna.add(new Petugas("P001", "Budi Santoso", "budi", "budi123"));
+        daftarPengguna.add(new Petugas("P001", "Wira Karwana", "wira", "wira123"));
 
         tambahLaporan("Jl. Soekarno-Hatta", "Rajabasa", "berat", "lubang1.jpg");
         tambahLaporan("Jl. ZA Pagar Alam", "Kedaton", "sedang", "lubang2.jpg");
@@ -156,7 +156,7 @@ public class SistemRoadWatch {
         return daftarPengguna;
     }
     
-        public boolean hapusPetugas(String username) {
+    public boolean hapusPetugas(String username) {
         for (int i = 0; i < daftarPengguna.size(); i++) {
             Pengguna p = daftarPengguna.get(i);
             if (p.getUsername().equals(username)) {

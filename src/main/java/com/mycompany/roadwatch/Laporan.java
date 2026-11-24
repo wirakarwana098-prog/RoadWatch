@@ -21,12 +21,12 @@ public class Laporan {
         this.kecamatan = kecamatan;
         this.tingkatKerusakan = "";
         this.foto = "-";
-        setTingkatKerusakan(tingkatKerusakan);
-        setFoto(foto);
         this.status = "Baru";
         this.jumlahPelapor = 1;
         this.tanggalLaporan = LocalDate.now();
         this.daftarTindakLanjut = new ArrayList<>();
+        setTingkatKerusakan(tingkatKerusakan);
+        setFoto(foto);
     }
 
     public void setTingkatKerusakan(String tingkatKerusakan) {
@@ -72,8 +72,7 @@ public class Laporan {
     }
 
     public boolean cocokDenganLokasi(String jalan, String kec) {
-        return this.namaJalan.equalsIgnoreCase(jalan.trim())
-                && this.kecamatan.equalsIgnoreCase(kec.trim());
+        return this.namaJalan.equalsIgnoreCase(jalan.trim()) && this.kecamatan.equalsIgnoreCase(kec.trim());
     }
 
     public int bobotKerusakan() {
@@ -97,7 +96,6 @@ public class Laporan {
         this.daftarTindakLanjut.add(tindak);
     }
 
-    // ===== Getter =====
     public String getKodeLaporan() { return kodeLaporan; }
     public String getNamaJalan() { return namaJalan; }
     public String getKecamatan() { return kecamatan; }
@@ -108,7 +106,6 @@ public class Laporan {
     public LocalDate getTanggalLaporan() { return tanggalLaporan; }
     public ArrayList<TindakLanjut> getDaftarTindakLanjut() { return daftarTindakLanjut; }
 
-    // ===== Tampilan =====
     public void tampilkanRingkas() {
         System.out.println(kodeLaporan + " | " + namaJalan + " | " + kecamatan
                 + " | " + tingkatKerusakan + " | " + status + " | pelapor: " + jumlahPelapor);
