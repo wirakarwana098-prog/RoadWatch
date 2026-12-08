@@ -1,21 +1,38 @@
 package com.mycompany.roadwatch;
 
+import com.mycompany.roadwatch.model.Admin;
+import com.mycompany.roadwatch.model.Dashboard;
+import com.mycompany.roadwatch.model.Laporan;
+import com.mycompany.roadwatch.model.Pengguna;
+import com.mycompany.roadwatch.model.Petugas;
+import com.mycompany.roadwatch.model.SistemRoadWatch;
+import com.mycompany.roadwatch.model.TindakLanjut;
+import com.mycompany.roadwatch.model.ValidasiUtil;
 import java.util.Scanner;
 
+/**
+ * Antarmuka berbasis terminal (CLI) untuk sistem RoadWatch Lampung.
+ */
 public class AppTerminal {
-    static Scanner input = new Scanner(System.in);
-    static SistemRoadWatch sistem = new SistemRoadWatch();
-    static Dashboard dashboard = new Dashboard(sistem);
 
+    private static final Scanner INPUT = new Scanner(System.in);
+    private static final SistemRoadWatch SISTEM = new SistemRoadWatch();
+    private static final Dashboard DASHBOARD = new Dashboard(SISTEM);
+
+    /**
+     * Titik masuk utama aplikasi mode terminal.
+     *
+     * @param args argumen baris perintah
+     */
     public static void main(String[] args) {
         menuUtama();
     }
 
-    static String bacaTeks(String pertanyaan) {
+    private static String bacaTeks(String pertanyaan) {
         String hasil = "";
         while (hasil.isEmpty()) {
             System.out.print(pertanyaan);
-            hasil = input.nextLine().trim();
+            hasil = INPUT.nextLine().trim();
             if (hasil.isEmpty()) {
                 System.out.println("Input tidak boleh kosong.");
             }
@@ -23,12 +40,7 @@ public class AppTerminal {
         return hasil;
     }
 
-    static boolean formatFotoValid(String foto) {
-        String f = foto.trim().toLowerCase();
-        return f.endsWith(".jpg") || f.endsWith(".jpeg") || f.endsWith(".png");
-    }
-
-    static void menuUtama() {
+    private static void menuUtama() {
         boolean jalan = true;
         while (jalan) {
             System.out.println("\n=== ROADWATCH LAMPUNG ===");
@@ -39,7 +51,7 @@ public class AppTerminal {
             System.out.println("5. Login petugas / admin");
             System.out.println("0. Keluar");
             System.out.print("Pilih: ");
-            String pilihan = input.nextLine().trim();
+            String pilihan = INPUT.nextLine().trim();
             switch (pilihan) {
                 case "1":
                     menuLapor();
@@ -48,10 +60,10 @@ public class AppTerminal {
                     menuCekStatus();
                     break;
                 case "3":
-                    sistem.tampilkanSemuaLaporan();
+                    SISTEM.tampilkanSemuaLaporan();
                     break;
                 case "4":
-                    dashboard.tampilkan();
+                    DASHBOARD.tampilkan();
                     break;
                 case "5":
                     menuLogin();
@@ -66,39 +78,42 @@ public class AppTerminal {
         }
     }
 
-    static void menuLapor() {
+    private static void menuLapor() {
         System.out.println("\n--- Lapor jalan rusak ---");
         System.out.println("Tips: cek dulu menu 3 agar tidak melapor dobel.");
         String jalan = bacaTeks("Nama jalan        : ");
         String kec = bacaTeks("Kecamatan         : ");
 
         String tingkat = bacaTeks("Tingkat (ringan/sedang/berat): ").toLowerCase();
-        while (!tingkat.equals("ringan") && !tingkat.equals("sedang")
-                && !tingkat.equals("berat")) {
+        while (!tingkat.equals("ringan") && !tingkat.equals("sedang") && !tingkat.equals("berat")) {
             System.out.println("Pilihan harus ringan, sedang, atau berat.");
             tingkat = bacaTeks("Tingkat (ringan/sedang/berat): ").toLowerCase();
         }
 
         String foto = bacaTeks("Nama file foto (.jpg/.png): ");
-        while (!formatFotoValid(foto)) {
+        while (!ValidasiUtil.formatFotoValid(foto)) {
             System.out.println("Foto harus berakhiran .jpg, .jpeg, atau .png.");
             foto = bacaTeks("Nama file foto (.jpg/.png): ");
         }
 
-        boolean sudahAda = sistem.cariLaporanByLokasi(jalan, kec) != null;
-        String kode = sistem.tambahLaporan(jalan, kec, tingkat, foto);
-        if (sudahAda) {
-            System.out.println("Lokasi ini sudah pernah dilaporkan. Jumlah pelapor ditambah.");
-        } else {
-            System.out.println("Laporan diterima.");
+        try {
+            boolean sudahAda = SISTEM.cariLaporanByLokasi(jalan, kec) != null;
+            String kode = SISTEM.tambahLaporan(jalan, kec, tingkat, foto);
+            if (sudahAda) {
+                System.out.println("Lokasi ini sudah pernah dilaporkan. Jumlah pelapor ditambah.");
+            } else {
+                System.out.println("Laporan diterima.");
+            }
+            System.out.println("Kode laporan Anda: " + kode);
+            System.out.println("Simpan kode ini untuk mengecek status laporan.");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Gagal menyimpan laporan: " + ex.getMessage());
         }
-        System.out.println("Kode laporan Anda: " + kode);
-        System.out.println("Simpan kode ini untuk mengecek status laporan.");
     }
 
-    static void menuCekStatus() {
+    private static void menuCekStatus() {
         String kode = bacaTeks("Masukkan kode laporan: ");
-        Laporan l = sistem.cariLaporanByKode(kode);
+        Laporan l = SISTEM.cariLaporanByKode(kode);
         if (l == null) {
             System.out.println("Kode tidak ditemukan.");
         } else {
@@ -106,10 +121,10 @@ public class AppTerminal {
         }
     }
 
-    static void menuLogin() {
+    private static void menuLogin() {
         String user = bacaTeks("Username: ");
         String pass = bacaTeks("Password: ");
-        Pengguna p = sistem.login(user, pass);
+        Pengguna p = SISTEM.login(user, pass);
         if (p == null) {
             System.out.println("Login gagal. Username atau password salah.");
         } else if (!(p instanceof Petugas)) {
@@ -120,17 +135,17 @@ public class AppTerminal {
         }
     }
 
-    static void menuPetugas(Pengguna p) {
+    private static void menuPetugas(Pengguna p) {
         Petugas petugas = (Petugas) p;
         boolean aktif = true;
         while (aktif) {
             System.out.println();
             p.tampilkanMenu();
             System.out.print("Pilih: ");
-            String pilihan = input.nextLine().trim();
+            String pilihan = INPUT.nextLine().trim();
             switch (pilihan) {
                 case "1":
-                    sistem.tampilkanLaporanByStatus("Baru");
+                    SISTEM.tampilkanLaporanByStatus(Laporan.STATUS_BARU);
                     break;
                 case "2":
                     prosesVerifikasi(petugas);
@@ -142,7 +157,7 @@ public class AppTerminal {
                     prosesTindakLanjut(petugas);
                     break;
                 case "5":
-                    sistem.tampilkanPrioritas();
+                    SISTEM.tampilkanPrioritas();
                     break;
                 case "6":
                     if (p instanceof Admin) {
@@ -153,7 +168,7 @@ public class AppTerminal {
                     break;
                 case "7":
                     if (p instanceof Admin) {
-                        sistem.tampilkanDaftarPetugas();
+                        SISTEM.tampilkanDaftarPetugas();
                     } else {
                         System.out.println("Menu ini khusus admin.");
                     }
@@ -168,8 +183,8 @@ public class AppTerminal {
         }
     }
 
-    static void prosesVerifikasi(Petugas petugas) {
-        Laporan l = sistem.cariLaporanByKode(bacaTeks("Kode laporan: "));
+    private static void prosesVerifikasi(Petugas petugas) {
+        Laporan l = SISTEM.cariLaporanByKode(bacaTeks("Kode laporan: "));
         if (l == null) {
             System.out.println("Kode tidak ditemukan.");
             return;
@@ -177,11 +192,16 @@ public class AppTerminal {
         l.tampilkanDetail();
         String jawab = bacaTeks("Laporan valid? (y/n): ");
         boolean valid = jawab.equalsIgnoreCase("y");
-        petugas.verifikasiLaporan(l, valid);
+        try {
+            petugas.verifikasiLaporan(l, valid);
+            System.out.println("Laporan " + l.getKodeLaporan() + " berstatus " + l.getStatus() + ".");
+        } catch (RuntimeException ex) {
+            System.out.println(ex.getMessage());
+        }
     }
 
-    static void prosesTindakLanjut(Petugas petugas) {
-        Laporan l = sistem.cariLaporanByKode(bacaTeks("Kode laporan: "));
+    private static void prosesTindakLanjut(Petugas petugas) {
+        Laporan l = SISTEM.cariLaporanByKode(bacaTeks("Kode laporan: "));
         if (l == null) {
             System.out.println("Kode tidak ditemukan.");
             return;
@@ -189,12 +209,23 @@ public class AppTerminal {
         String catatan = bacaTeks("Catatan tindakan: ");
         String pj = bacaTeks("Penanggung jawab: ");
         String tgl = bacaTeks("Tanggal rencana (dd-MM-yyyy): ");
-        petugas.catatTindakLanjut(l, new TindakLanjut(catatan, pj, tgl));
-        System.out.println("Tindak lanjut dicatat.");
+        while (!ValidasiUtil.tanggalValid(tgl)) {
+            System.out.println("Format tanggal tidak valid (gunakan dd-MM-yyyy).");
+            tgl = bacaTeks("Tanggal rencana (dd-MM-yyyy): ");
+        }
+        try {
+            petugas.catatTindakLanjut(l, new TindakLanjut(catatan, pj, tgl));
+            if (Laporan.STATUS_TERVERIFIKASI.equals(l.getStatus())) {
+                petugas.ubahStatus(l, Laporan.STATUS_DALAM_PENANGANAN);
+            }
+            System.out.println("Tindak lanjut dicatat. Status: " + l.getStatus() + ".");
+        } catch (RuntimeException ex) {
+            System.out.println("Gagal mencatat tindak lanjut: " + ex.getMessage());
+        }
     }
 
-    static void prosesUbahStatus(Petugas petugas) {
-        Laporan l = sistem.cariLaporanByKode(bacaTeks("Kode laporan: "));
+    private static void prosesUbahStatus(Petugas petugas) {
+        Laporan l = SISTEM.cariLaporanByKode(bacaTeks("Kode laporan: "));
         if (l == null) {
             System.out.println("Kode tidak ditemukan.");
             return;
@@ -205,7 +236,12 @@ public class AppTerminal {
         String pilih = bacaTeks("Ubah ke: ");
         switch (pilih) {
             case "1":
-                petugas.ubahStatus(l, "Dalam Penanganan");
+                try {
+                    petugas.ubahStatus(l, Laporan.STATUS_DALAM_PENANGANAN);
+                    System.out.println("Status diubah menjadi " + l.getStatus() + ".");
+                } catch (RuntimeException ex) {
+                    System.out.println(ex.getMessage());
+                }
                 break;
             case "2":
                 prosesSelesai(petugas, l);
@@ -215,8 +251,8 @@ public class AppTerminal {
         }
     }
 
-    static void prosesSelesai(Petugas petugas, Laporan l) {
-        if (!l.getStatus().equals("Dalam Penanganan")) {
+    private static void prosesSelesai(Petugas petugas, Laporan l) {
+        if (!Laporan.STATUS_DALAM_PENANGANAN.equals(l.getStatus())) {
             System.out.println("Status Selesai hanya dari Dalam Penanganan.");
             return;
         }
@@ -225,30 +261,43 @@ public class AppTerminal {
             return;
         }
         String tgl = bacaTeks("Tanggal selesai (dd-MM-yyyy): ");
+        while (!ValidasiUtil.tanggalValid(tgl)) {
+            System.out.println("Format tanggal tidak valid (gunakan dd-MM-yyyy).");
+            tgl = bacaTeks("Tanggal selesai (dd-MM-yyyy): ");
+        }
         String foto = bacaTeks("Foto sesudah (.jpg/.png): ");
-        while (!formatFotoValid(foto)) {
+        while (!ValidasiUtil.formatFotoValid(foto)) {
             System.out.println("Foto harus berakhiran .jpg, .jpeg, atau .png.");
             foto = bacaTeks("Foto sesudah (.jpg/.png): ");
         }
-        int terakhir = l.getDaftarTindakLanjut().size() - 1;
-        l.getDaftarTindakLanjut().get(terakhir).tandaiSelesai(tgl, foto);
-        petugas.ubahStatus(l, "Selesai");
+        try {
+            int terakhir = l.getDaftarTindakLanjut().size() - 1;
+            l.getDaftarTindakLanjut().get(terakhir).tandaiSelesai(tgl, foto);
+            petugas.ubahStatus(l, Laporan.STATUS_SELESAI);
+            System.out.println("Status diubah menjadi Selesai.");
+        } catch (RuntimeException ex) {
+            System.out.println("Gagal menyelesaikan laporan: " + ex.getMessage());
+        }
     }
 
-    static void prosesTambahPetugas() {
+    private static void prosesTambahPetugas() {
         String user = bacaTeks("Username petugas baru: ");
-        if (sistem.usernameSudahDipakai(user)) {
+        if (SISTEM.usernameSudahDipakai(user)) {
             System.out.println("Username sudah dipakai.");
             return;
         }
         String id = bacaTeks("ID petugas: ");
         String nama = bacaTeks("Nama petugas: ");
         String pass = bacaTeks("Password (min 6 karakter): ");
-        while (pass.length() < 6) {
-            System.out.println("Password minimal 6 karakter.");
+        while (pass.length() < ValidasiUtil.MIN_PANJANG_PASSWORD) {
+            System.out.println("Password minimal " + ValidasiUtil.MIN_PANJANG_PASSWORD + " karakter.");
             pass = bacaTeks("Password (min 6 karakter): ");
         }
-        sistem.tambahPengguna(new Petugas(id, nama, user, pass));
-        System.out.println("Petugas ditambahkan.");
+        try {
+            SISTEM.tambahPengguna(new Petugas(id, nama, user, pass));
+            System.out.println("Petugas ditambahkan.");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Gagal menambah petugas: " + ex.getMessage());
+        }
     }
 }
